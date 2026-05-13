@@ -1,1 +1,39 @@
-1
+export default {
+      async fetch(request) {
+            const url = new URL(request.url);
+                // 从请求参数中获取需要中转的真实 URL
+                    const targetUrl = url.searchParams.get('url');
+
+                        if (!targetUrl) {
+                                  return new Response('请在参数中提供 url，例如：/?url=https://...', { status: 400 });
+                        }
+
+                            try {
+                                      // 携带原始请求的 headers 访问目标资源
+                                            const response = await fetch(targetUrl, {
+                                                        headers: request.headers,
+                                                                method: request.method,
+                                            });
+
+                                                  // 复制响应头并添加跨域允许，方便前端或接口调用
+                                                        const newHeaders = new Headers(response.headers);
+                                                              newHeaders.set('Access-Control-Allow-Origin', '*');
+
+                                                                    return new Response(response.body, {
+                                                                                status: response.status,
+                                                                                        statusText: response.statusText,
+                                                                                                headers: newHeaders
+                                                                    });
+                            } catch (e) {
+                                      return new Response('代理请求失败: ' + e.message, { status: 500 });
+                            }
+      }
+};
+
+                            }
+                                                                    })
+                                            })
+                            }
+                        }
+      }
+}
